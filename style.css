@@ -209,9 +209,9 @@
 #studio-map.leaflet-container { font-family: var(--sans); }
 .studio-map-marker { display: grid; place-items: center; outline-offset: 3px; }
 .studio-map-marker span, .studio-map-number {
-  display: inline-grid; place-items: center; min-width: 29px; min-height: 29px;
+  display: inline-grid; place-items: center; min-width: 26px; min-height: 26px;
   padding: 0 5px; border: 2px solid #fff; border-radius: 99px;
-  background: #264a38; color: #fff; font: 700 13px/1 var(--sans); white-space: nowrap;
+  background: #264a38; color: #fff; font: 700 12px/1 var(--sans); white-space: nowrap;
   box-shadow: 0 1px 4px #0005;
 }
 .studio-map-marker.approximate span { background: #73502c; border-style: dashed; }
@@ -225,4 +225,3 @@
 @keyframes studio-flash { 0%, 40% { outline: 3px solid #9cc56f; outline-offset: 2px; } 100% { outline: 3px solid transparent; outline-offset: 2px; } }
 [data-theme="dark"] .studio-map-panel { background: var(--white); }
 @media (max-width: 760px) { .studio-map-bar { align-items: flex-start; } #studio-map { height: 62vh; } }
-.studio-map-zoom { justify-self: start; min-height: 34px; padding: 4px 10px; border: 1px solid #bccabb; border-radius: 7px; background: #eef3e4; color: #20372d; font: 600 12px/1.2 var(--sans); }

@@ -28,20 +28,8 @@ const studioMap = (() => {
   content.className = 'studio-map-popup';
   if (group.approximate) {
    const title = document.createElement('strong');
-   title.textContent = group.items[0].lead.city + ' area · no street address yet';
+   title.textContent = group.items[0].lead.city + ' · exact address unknown';
    content.append(title);
-  }
-  const spots = new Set(group.items.map(({point}) => point.lat + ',' + point.lon));
-  if (spots.size > 1) {
-   const zoom = document.createElement('button');
-   zoom.type = 'button';
-   zoom.className = 'studio-map-zoom';
-   zoom.textContent = 'Zoom in to split these ' + group.items.length + ' shops';
-   zoom.addEventListener('click', () => {
-    map.closePopup();
-    map.fitBounds(group.items.map(({point}) => [point.lat, point.lon]), {padding:[40,40], maxZoom:18, animate:false});
-   });
-   content.append(zoom);
   }
   for (const {lead, number} of group.items) {
    const row = document.createElement('div');
@@ -79,45 +67,35 @@ const studioMap = (() => {
     message.textContent = 'Street tiles need an internet connection. Pins still work.';
    });
    markers = L.layerGroup().addTo(map);
-   map.on('zoomend', drawPins);
   }
   map.invalidateSize({pan:false});
   const nextSignature = JSON.stringify(entries.map(({lead, number, point}) => [lead.id, lead.name, lead.status, number, point.lat, point.lon, point.approximate]));
   if (nextSignature === signature) return;
   signature = nextSignature;
   const bounds = entries.map(({point}) => [point.lat, point.lon]);
-  // fitBounds/setView fire zoomend, which draws the pins for the new zoom.
   if (bounds.length) map.fitBounds(bounds, {padding:[28,28], maxZoom:15, animate:false});
   else map.setView([40.29,-111.72], 10);
   drawPins();
  }
 
- // Shops whose pins would overlap on screen at this zoom share one "N +k" pin; zooming in splits them.
- const CLUSTER_PX = 42;
+ // One pin per shop. Shops at the exact same spot (same building or city center) fan out slightly so each can be tapped.
  function drawPins() {
   if (!map) return;
-  const zoom = map.getZoom();
-  const groups = [];
-  for (const entry of entries) {
-   const at = map.project([entry.point.lat, entry.point.lon], zoom);
-   const near = groups.find(g => g.at.distanceTo(at) < CLUSTER_PX);
-   if (near) near.items.push(entry);
-   else groups.push({at, point:entry.point, items:[entry]});
-  }
   markers.clearLayers();
   pinByNumber = new Map();
-  for (const group of groups) {
-   group.approximate = group.items.every(item => item.point.approximate);
-   const at = [group.point.lat, group.point.lon];
-   const {number} = group.items[0];
-   const label = group.items.length === 1 ? String(number) : number + ' +' + (group.items.length - 1);
-   const title = group.items.map(({number, lead}) => number + '. ' + lead.name).join('; ') +
-    (group.approximate ? ' (approximate location)' : '');
-   const pin = L.marker(at, {title, alt:title, keyboard:true, icon:L.divIcon({
-    className:'studio-map-marker' + (group.approximate ? ' approximate' : ''),
-    html:'<span>' + label + '</span>', iconSize:[38,30], iconAnchor:[19,15]
-   })}).bindPopup(popupFor(group), {maxWidth:260}).addTo(markers);
-   for (const item of group.items) pinByNumber.set(item.number, pin);
+  const seen = new Map();
+  for (const entry of entries) {
+   const spot = entry.point.lat + ',' + entry.point.lon;
+   const index = seen.get(spot) ?? 0;
+   seen.set(spot, index + 1);
+   const angle = index * 2.4, radius = index ? 14 + 4 * index : 0;
+   const dx = Math.round(Math.cos(angle) * radius), dy = Math.round(Math.sin(angle) * radius);
+   const title = entry.number + '. ' + entry.lead.name + (entry.point.approximate ? ' (approximate location)' : '');
+   const pin = L.marker([entry.point.lat, entry.point.lon], {title, alt:title, keyboard:true, icon:L.divIcon({
+    className:'studio-map-marker' + (entry.point.approximate ? ' approximate' : ''),
+    html:'<span>' + entry.number + '</span>', iconSize:[26,26], iconAnchor:[13 - dx, 13 - dy], popupAnchor:[0, -12]
+   })}).bindPopup(popupFor({approximate:entry.point.approximate, items:[entry]}), {maxWidth:260}).addTo(markers);
+   pinByNumber.set(entry.number, pin);
   }
  }
 
@@ -133,7 +111,7 @@ const studioMap = (() => {
   const entry = entries.find(e => e.number === number);
   if (entry && map) {
    panel.scrollIntoView({block:'start'});
-   // Zoom in far enough that this shop has its own pin (zoomend redraws the pins), then open it.
+   // Zoom in on that shop and open its pin.
    map.setView([entry.point.lat, entry.point.lon], Math.max(map.getZoom(), 16), {animate:false});
    pinByNumber.get(number)?.openPopup();
   }
@@ -187,9 +165,8 @@ const studioMap = (() => {
    }
    panel.hidden = shown.length === 0;
    count.textContent = entries.length ? ' (' + entries.length + ')' : '';
-   const approx = entries.filter(e => e.point.approximate).length;
    message.textContent = entries.length
-    ? 'Tap a pin to see the shop. Numbers match the cards below.' + (approx ? ' Dashed pins sit at the city center because the street address is unknown.' : '')
+    ? 'Tap a pin to see which studio is there.'
     : 'No shop locations match these filters.';
    draw();
    return numbers;
