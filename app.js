@@ -182,16 +182,16 @@ function recordSent(lead,via){
  if(l&&l.status==='To call')commit(leads.map(x=>x===l?{...x,status:'Follow up'}:x));else render();
 }
 function commit(next){try{localStorage.setItem(key,JSON.stringify({catalogRevision,leads:next}));}catch{toast('Could not save. Check your browser storage.');return false;}leads=next;render();return true;}
-function renderCard(lead) {
+function renderCard(lead, mapNumber) {
  const tier=tierOf(lead), tel=(lead.phone||'').replace(/[^\d+]/g,''), url=safeURL(lead.url), name=esc(lead.name);
  const byText=lead.method==='text', action=byText?'Text':'Call';
  const price=lead.rent!==''?money(lead.rent)+' quoted':lead.price?esc(lead.price):'Ask about terms';
  const contact=tel?'<a class="call" aria-label="'+action+' '+name+' at '+esc(lead.phone)+'" href="'+(byText?'sms:':'tel:')+esc(tel)+'">'+icon('phone')+' '+action+'</a>'
   :url?'<a class="call" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">Open</a>':'';
- return `<article class="card" data-id="${esc(lead.id)}">
+ return `<article class="card" data-id="${esc(lead.id)}" id="studio-${esc(lead.id)}" tabindex="-1">
   ${photoPreview(lead)}
   <div class="card-info">
-   <h3>${name}</h3>
+   <h3>${mapNumber?`<button type="button" class="studio-map-number" data-map-number="${mapNumber}" aria-label="Show ${name} on the map">${mapNumber}</button>`:''}${name}</h3>
    <p class="meta">${esc(lead.city)} · ${esc(lead.type)}${lead.address?' · '+esc(lead.address):''}
     <span class="pill ${isFollow(lead)?'follow':''}">${esc(lead.status)}</span>
     <span class="pill tier ${tier}">${priorityLabels[tier]}</span>
@@ -230,7 +230,10 @@ function render(){
   ||ranks.indexOf(tierOf(a))-ranks.indexOf(tierOf(b))
   ||cityOrder.indexOf(a.city)-cityOrder.indexOf(b.city));
  $('#results').textContent=shown.length+' '+(shown.length===1?'shop':'shops');
- $('#cards').innerHTML=shown.map(renderCard).join('') || '<div class="empty"><strong>No shops here yet.</strong><p>'+ (q||c||t||priority?'Try changing your filters.':view==='saved'?'Tap the star on a lead to save it here.':view==='follow'?'Log a follow-up or shop visit to find it here.':view==='sent'?'Messages you copy or text from a lead show up here.':'Add a shop to start your list.') +'</p></div>';
+ // Pages can serve a cached older index.html for a few minutes, so the map script may be missing.
+ let mapNumbers=new Map();
+ try{mapNumbers=studioMap.update(shown);}catch{}
+ $('#cards').innerHTML=shown.map(lead=>renderCard(lead,mapNumbers.get(lead.id))).join('') || '<div class="empty"><strong>No shops here yet.</strong><p>'+ (q||c||t||priority?'Try changing your filters.':view==='saved'?'Tap the star on a lead to save it here.':view==='follow'?'Log a follow-up or shop visit to find it here.':view==='sent'?'Messages you copy or text from a lead show up here.':'Add a shop to start your list.') +'</p></div>';
 }
 document.querySelectorAll('[data-view]').forEach(el=>el.onclick=()=>{
  view=el.dataset.view;

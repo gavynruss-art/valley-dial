@@ -197,3 +197,32 @@
 [data-theme="dark"] .sent-list li { border-color: #35473d; }
 [data-theme="dark"] .sent-reply { color: #ffd39d; }
 .message-actions [hidden] { display: none; }
+
+/* Studio map */
+.studio-map-panel { margin: 0 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); scroll-margin-top: 12px; }
+.studio-map-panel[hidden] { display: none; }
+.studio-map-panel summary { padding: 12px; font-weight: 700; cursor: pointer; }
+.studio-map-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 12px 9px; }
+.studio-map-message { font-size: 13px; color: var(--muted); }
+.studio-map-bar .log { min-height: 36px; font-size: 12px; flex: none; }
+#studio-map { height: clamp(300px, 58vh, 520px); margin: 0 8px 8px; border-radius: 8px; background: #e7eddf; }
+#studio-map.leaflet-container { font-family: var(--sans); }
+.studio-map-marker { display: grid; place-items: center; outline-offset: 3px; }
+.studio-map-marker span, .studio-map-number {
+  display: inline-grid; place-items: center; min-width: 29px; min-height: 29px;
+  padding: 0 5px; border: 2px solid #fff; border-radius: 99px;
+  background: #264a38; color: #fff; font: 700 13px/1 var(--sans); white-space: nowrap;
+  box-shadow: 0 1px 4px #0005;
+}
+.studio-map-marker.approximate span { background: #73502c; border-style: dashed; }
+.studio-map-number { margin-right: 7px; vertical-align: middle; cursor: pointer; }
+.studio-map-popup { display: grid; gap: 10px; max-height: 220px; overflow: auto; font-size: 13px; }
+.studio-map-row { display: grid; gap: 2px; }
+.studio-map-row span { color: #5a665d; font-size: 12px; }
+.studio-map-name { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.card[id^="studio-"] { scroll-margin-top: 12px; }
+.card.flash { animation: studio-flash 1.6s ease-out; }
+@keyframes studio-flash { 0%, 40% { outline: 3px solid #9cc56f; outline-offset: 2px; } 100% { outline: 3px solid transparent; outline-offset: 2px; } }
+[data-theme="dark"] .studio-map-panel { background: var(--white); }
+@media (max-width: 760px) { .studio-map-bar { align-items: flex-start; } #studio-map { height: 62vh; } }
+.studio-map-zoom { justify-self: start; min-height: 34px; padding: 4px 10px; border: 1px solid #bccabb; border-radius: 7px; background: #eef3e4; color: #20372d; font: 600 12px/1.2 var(--sans); }

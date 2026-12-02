@@ -10,6 +10,10 @@
 <script src="./catalog.js" defer></script>
 <script src="./places.js" defer></script>
 <script src="./review.js" defer></script>
+<link rel="stylesheet" href="./vendor/leaflet.css">
+<script src="./vendor/leaflet.js" defer></script>
+<script src="./studio-points.js" defer></script>
+<script src="./studio-map.js" defer></script>
 <script src="./app.js" defer></script>
 </head>
 <body>
@@ -37,6 +41,11 @@
 </div>
 <div class="list-tools"><label>Priority <select id="priority"><option value="">All priorities</option><option value="start">Start here</option><option value="check">Worth checking</option><option value="backup">Backups</option></select></label><label id="unavailable-filter" class="unavailable-filter" hidden><input id="show-unavailable" type="checkbox"> <span id="unavailable-label"></span></label></div>
 <div class="result-line"><span id="results" aria-live="polite"></span></div>
+<details id="studio-map-panel" class="studio-map-panel" open>
+<summary>Studio map<span id="studio-map-count"></span></summary>
+<div class="studio-map-bar"><p id="studio-map-message" class="studio-map-message"></p><button type="button" id="studio-map-locate" class="log" data-icon="pin"><span> Show me</span></button></div>
+<div id="studio-map" aria-label="Map of tattoo shops"></div>
+</details>
 <div id="cards" class="cards"></div>
 </section>
 <aside class="guide" aria-labelledby="guide-title">

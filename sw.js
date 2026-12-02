@@ -1,6 +1,6 @@
 'use strict';
-const cacheName='valley-dial-shell-v23';
-const shell=['./','./index.html','./style.css','./theme.js','./catalog.js','./places.js','./review.js','./app.js','./terrain.svg','./manifest.webmanifest'];
+const cacheName='valley-dial-shell-v25';
+const shell=['./','./index.html','./style.css','./theme.js','./catalog.js','./places.js','./review.js','./app.js','./studio-map.js','./studio-points.js','./vendor/leaflet.js','./vendor/leaflet.css','./terrain.svg','./manifest.webmanifest'];
 const urls=new Set(shell.map(path=>new URL(path,self.location.href).href));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(cacheName);
